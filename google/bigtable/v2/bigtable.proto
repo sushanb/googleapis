@@ -701,6 +701,23 @@ message MutateRowsRequest {
   // At least one entry must be specified, and in total the entries can
   // contain at most 100000 mutations.
   repeated Entry entries = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Opaque, client-generated identifier for a batch of rows being
+  // mutated together. Populated by client-side batchers (for example, the
+  // `MutationsBatcher` families across Python/Java/Go/C++/Node); left empty
+  // by direct `MutateRows` callers.
+  //
+  // Servers may use this for logging, per-request attribution metrics
+  // (labels: `origin = {batcher, direct}`), and cross-attempt correlation
+  // within a single client-side batch. It has no semantic effect on the
+  // mutations themselves and MUST NOT be used for deduplication, quota,
+  // or any behavior-changing logic. Servers may drop or truncate the value
+  // at will; clients MUST tolerate the field being ignored.
+  //
+  // Recommended format: UUID v4 or ULID. Servers may reject values longer
+  // than 128 bytes. Retries of the same batch MUST reuse the same value;
+  // a fresh batch MUST generate a new value.
+  string batch_id = 6 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Response message for BigtableService.MutateRows.
